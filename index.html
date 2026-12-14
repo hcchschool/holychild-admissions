@@ -576,9 +576,6 @@
         <div class="md:text-right text-xs text-slate-400 space-y-1">
           <p class="text-white font-semibold">Academic Year 2027-28</p>
           <p>Inspire · Excel · Achieve</p>
-          <button type="button" id="openSheetSetupBtn" class="mt-1 text-[11px] text-slate-600 hover:text-slate-300 transition-colors underline decoration-dotted">
-            <span id="sheetStatusLabel">School Admin Setup</span>
-          </button>
         </div>
       </div>
     </div>
@@ -1205,18 +1202,21 @@ function doPost(e) {
     }
 
     function updateSheetStatusLabel() {
-      const label = document.getElementById('sheetStatusLabel');
       const url = getSavedScriptUrl();
-      label.textContent = 'School Admin Setup';
       if (url) {
         document.getElementById('appsScriptUrlInput').value = url;
       }
     }
 
-    document.getElementById('openSheetSetupBtn').addEventListener('click', () => {
-      updateSheetStatusLabel();
-      document.getElementById('sheetSetupModal').classList.remove('hidden');
-    });
+    function checkAdminRoute() {
+      const isAdmin = window.location.search.includes('admin=1') || window.location.hash === '#admin';
+      if (isAdmin) {
+        updateSheetStatusLabel();
+        document.getElementById('sheetSetupModal').classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('hashchange', checkAdminRoute);
 
     document.getElementById('closeSheetModalBtn').addEventListener('click', () => {
       document.getElementById('sheetSetupModal').classList.add('hidden');
@@ -1499,6 +1499,7 @@ function doPost(e) {
 
     // Initial Render
     updateSheetStatusLabel();
+    checkAdminRoute();
     renderFeeCards();
     updateSelectedClassSummary();
     if (window.lucide) {
